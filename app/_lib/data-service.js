@@ -1,31 +1,58 @@
 import { eachDayOfInterval } from "date-fns";
-import { createClient } from "../../utils/supabase/server";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { notFound } from "next/navigation";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@/utils/supabase/server";
+import { auth } from "@/app/_lib/auth";
 
 /////////////
-// GET
+// Public Supabase Client (لا يلمس الكوكيز لضمان استقرار الـ Build)
+const supabaseUrl =
+  process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey =
+  process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+const supabasePublic = createSupabaseClient(supabaseUrl, supabaseKey);
+
+/////////////
+// GET - Public & Static Data (مع مفاهيم التخزين المؤقت الآمن)
+
+// ✅ 1. getCabins: بيانات عامة مع كاش لمدة يوم
+export const getCabins = unstable_cache(
+  async function () {
+    const { data, error } = await supabasePublic
+      .from("cabins")
+      .select("id, name, maxCapacity, regularPrice, discount, image")
+      .order("name");
+
+    if (error) {
+      console.error(error);
+      throw new Error("Cabins could not be loaded");
+    }
+
+    return data;
+  },
+  ["cabins-list"],
+  { revalidate: 86400, tags: ["cabins"] },
+);
+
+// ✅ 2. getCabin: بدون كاش معقد وبدون أخطاء Build
 export async function getCabin(id) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from("cabins")
     .select("*")
     .eq("id", id)
     .single();
 
-  // For testing
-  // await new Promise((res) => setTimeout(res, 2000));
-
-  if (error) {
-    console.error(error);
-    return null;
+  if (error || !data) {
+    notFound(); // توجيه لصفحة Not Found بدلاً من إرجاع null
   }
 
   return data;
 }
 
 export async function getCabinPrice(id) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data, error } = await supabasePublic
     .from("cabins")
     .select("regularPrice, discount")
     .eq("id", id)
@@ -38,40 +65,86 @@ export async function getCabinPrice(id) {
   return data;
 }
 
-export const getCabins = async function () {
+// ✅ 3. getSettings: مع كاش
+export const getSettings = unstable_cache(
+  async function () {
+    const { data, error } = await supabasePublic
+      .from("settings")
+      .select("*")
+      .single();
+
+    if (error) {
+      console.error(error);
+      throw new Error("Settings could not be loaded");
+    }
+
+    return data;
+  },
+  ["hotel-settings"],
+  { revalidate: 86400, tags: ["settings"] },
+);
+
+// ✅ 4. getCountries: آمن ومزود بـ Timeout
+export async function getCountries() {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    const res = await fetch(
+      "https://restcountries.com/v2/all?fields=name,flag",
+      {
+        signal: controller.signal,
+        next: { revalidate: 86400 * 7 }, // كاش أسبوع
+      },
+    );
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) throw new Error("Could not fetch countries");
+
+    const countries = await res.json();
+    return countries;
+  } catch (error) {
+    console.error("Error fetching countries:", error);
+    return []; // إرجاع مصفوفة فارغة لتفادي إيقاف الواجهة
+  }
+}
+
+/////////////
+// GET - User Specific Data (ديناميكي ومؤمّن بالكامل)
+
+// ✅ 5. getBookings: مؤمنة ضد التصعيد الأفقي للصلاحيات
+export async function getBookings() {
+  const session = await auth();
+  if (!session?.user?.guestId) {
+    throw new Error("يجب تسجيل الدخول لعرض الحجوزات");
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("cabins")
-    .select("id, name, maxCapacity, regularPrice, discount, image")
-    .order("name");
-
-  // For testing
-  // await new Promise((res) => setTimeout(res, 2000));
+    .from("bookings")
+    .select(
+      "id, created_at, startdate, enddate, numnights, numguests, totalPrice, guestId, cabinId, cabins(name, image)",
+    )
+    .eq("guestId", session.user.guestId) // قراءة آمنة من الجلسة
+    .order("startdate");
 
   if (error) {
     console.error(error);
-    throw new Error("Cabins could not be loaded");
+    throw new Error("Bookings could not get loaded");
   }
 
-  return data;
-};
-
-// Guests are uniquely identified by their email address
-export async function getGuest(email) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("guests")
-    .select("*")
-    .eq("email", email)
-    .single();
-
-  // No error here! We handle the possibility of no guest in the sign in callback
   return data;
 }
 
 export async function getBooking(id) {
+  const session = await auth();
+  if (!session?.user?.guestId) {
+    throw new Error("يجب تسجيل الدخول لعرض الحجز");
+  }
+
   const supabase = await createClient();
-  const { data, error, count } = await supabase
+  const { data, error } = await supabase
     .from("bookings")
     .select("*")
     .eq("id", id)
@@ -82,24 +155,21 @@ export async function getBooking(id) {
     throw new Error("Booking could not get loaded");
   }
 
+  // التأكد من الملكية
+  if (data.guestId !== session.user.guestId) {
+    throw new Error("غير مصرح لك بمشاهدة هذا الحجز");
+  }
+
   return data;
 }
 
-export async function getBookings(guestId) {
+export async function getGuest(email) {
   const supabase = await createClient();
-  const { data, error, count } = await supabase
-    .from("bookings")
-    // We actually also need data on the cabins as well. But let's ONLY take the data that we actually need, in order to reduce downloaded data.
-    .select(
-      "id, created_at, startdate, enddate, numnights, numguests, totalPrice, guestId, cabinId, cabins(name, image)",
-    )
-    .eq("guestId", guestId)
-    .order("startdate");
-
-  if (error) {
-    console.error(error);
-    throw new Error("Bookings could not get loaded");
-  }
+  const { data } = await supabase
+    .from("guests")
+    .select("*")
+    .eq("email", email)
+    .single();
 
   return data;
 }
@@ -113,7 +183,6 @@ export async function getBookedDatesByCabinId(cabinId) {
   today.setUTCHours(0, 0, 0, 0);
   today = today.toISOString();
 
-  // Getting all bookings
   const { data, error } = await supabase
     .from("bookings")
     .select("*")
@@ -125,7 +194,6 @@ export async function getBookedDatesByCabinId(cabinId) {
     return [];
   }
 
-  // Converting to actual dates to be displayed in the date picker
   const bookedDates = data
     .map((booking) => {
       return eachDayOfInterval({
@@ -136,32 +204,6 @@ export async function getBookedDatesByCabinId(cabinId) {
     .flat();
 
   return bookedDates;
-}
-
-export async function getSettings() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.from("settings").select("*").single();
-
-  // await new Promise((res) => setTimeout(res, 5000));
-
-  if (error) {
-    console.error(error);
-    throw new Error("Settings could not be loaded");
-  }
-
-  return data;
-}
-
-export async function getCountries() {
-  try {
-    const res = await fetch(
-      "https://restcountries.com/v2/all?fields=name,flag",
-    );
-    const countries = await res.json();
-    return countries;
-  } catch {
-    throw new Error("Could not fetch countries");
-  }
 }
 
 /////////////

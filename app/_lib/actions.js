@@ -56,7 +56,7 @@ export async function updateGuest(formData) {
 
 export async function createBooking(bookingData, formData) {
   const session = await auth();
-  if (!session) throw new Error("You must be logged in");
+  if (!session?.user?.guestId) throw new Error("You must be logged in");
 
   const supabase = await createClient();
 
@@ -90,7 +90,7 @@ export async function createBooking(bookingData, formData) {
 
 export async function deleteBooking(bookingId) {
   const session = await auth();
-  if (!session) throw new Error("You must be logged in");
+  if (!session?.user?.guestId) throw new Error("You must be logged in");
 
   const supabase = await createClient();
 
