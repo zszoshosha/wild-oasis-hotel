@@ -2,17 +2,34 @@ import { eachDayOfInterval } from "date-fns";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
+import { cookies } from "next/headers";
+import { getToken } from "next-auth/jwt";
 import { createClient } from "@/utils/supabase/server";
-import { auth } from "@/app/_lib/auth";
 
 /////////////
 // Public Supabase Client (لا يلمس الكوكيز لضمان استقرار الـ Build)
 const supabaseUrl =
   process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey =
-  process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_KEY;
 
 const supabasePublic = createSupabaseClient(supabaseUrl, supabaseKey);
+
+async function getSessionGuestId() {
+  const cookieStore = await cookies();
+  const token = await getToken({
+    req: {
+      cookies: Object.fromEntries(
+        cookieStore.getAll().map((c) => [c.name, c.value]),
+      ),
+    },
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+
+  return token?.guestId;
+}
 
 /////////////
 // GET - Public & Static Data (مع مفاهيم التخزين المؤقت الآمن)
@@ -115,8 +132,8 @@ export async function getCountries() {
 
 // ✅ 5. getBookings: مؤمنة ضد التصعيد الأفقي للصلاحيات
 export async function getBookings() {
-  const session = await auth();
-  if (!session?.user?.guestId) {
+  const guestId = await getSessionGuestId();
+  if (!guestId) {
     throw new Error("يجب تسجيل الدخول لعرض الحجوزات");
   }
 
@@ -126,7 +143,7 @@ export async function getBookings() {
     .select(
       "id, created_at, startdate, enddate, numnights, numguests, totalPrice, guestId, cabinId, cabins(name, image)",
     )
-    .eq("guestId", session.user.guestId) // قراءة آمنة من الجلسة
+    .eq("guestId", guestId) // قراءة آمنة من الجلسة
     .order("startdate");
 
   if (error) {
@@ -138,8 +155,8 @@ export async function getBookings() {
 }
 
 export async function getBooking(id) {
-  const session = await auth();
-  if (!session?.user?.guestId) {
+  const guestId = await getSessionGuestId();
+  if (!guestId) {
     throw new Error("يجب تسجيل الدخول لعرض الحجز");
   }
 
@@ -156,7 +173,7 @@ export async function getBooking(id) {
   }
 
   // التأكد من الملكية
-  if (data.guestId !== session.user.guestId) {
+  if (data.guestId !== guestId) {
     throw new Error("غير مصرح لك بمشاهدة هذا الحجز");
   }
 
