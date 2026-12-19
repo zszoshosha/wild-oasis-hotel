@@ -1,55 +1,53 @@
-🏔️ The Wild Oasis - Luxury Cabin Booking System
-A full-stack guest-facing luxury cabin reservation and hotel management application built with Next.js (App Router), TypeScript, Supabase, and NextAuth.js. Designed for high-performance guest interactions, server-driven state management, and real-time reservation updates.
+# 🏔️ The Wild Oasis — Luxury Cabin Booking
 
-🌟 Key Features
-🌲 Interactive Cabin Catalog: Browse luxury cabins with real-time availability filters, dynamic pricing, and detailed capacity info.
+A guest-facing luxury cabin reservation web app built with **Next.js 14 (App Router)**, **Supabase**, and **NextAuth.js** — browse cabins, check real-time availability, and manage bookings from a personal guest portal.
 
-📅 Real-time Booking Engine: Dynamic booking flows with instantaneous date validation and conflict checking.
+**🔗 Live demo:** https://wild-oasis-hotel.vercel.app/
 
-🔐 Guest Portal & Authentication: NextAuth-powered login allowing guests to manage bookings, update profile details, and track reservation history.
+## ✨ Key Features
 
-⚡ Server Actions & Cache Revalidation: Fast form submissions and dynamic data revalidation (revalidatePath) without client-side state bloat.
+- **Interactive cabin catalog** — browse cabins with capacity filters, pricing, and detailed pages
+- **Booking engine** — date selection with availability and conflict checking before reserving
+- **Guest portal** — NextAuth.js login to manage bookings, update profile details, and view reservation history
+- **Server Actions & cache revalidation** — form submissions and data mutations with `revalidatePath`, no client-state bloat
+- **Supabase backend** — PostgreSQL database and storage with Row Level Security protecting guest data
+- **Responsive UI** — mobile-first design with Tailwind CSS
 
-☁️ Cloud Backend & Row Level Security: Built on Supabase (PostgreSQL) with strict RLS policies to safeguard guest data.
+## 🛠️ Tech Stack
 
-🎨 Modern UI/UX: Fully responsive, mobile-first design built with Tailwind CSS.
+| Area | Tools |
+|---|---|
+| Framework | Next.js 14 (App Router, Server Actions), React 18 |
+| Language | JavaScript |
+| Styling | Tailwind CSS |
+| Backend & Database | Supabase (PostgreSQL, Storage, RLS) |
+| Authentication | NextAuth.js (Auth.js v5) |
+| Dates | date-fns, react-day-picker |
+| Validation | Zod |
+| Deployment | Vercel |
 
-🛠️ Tech Stack
-Framework: Next.js (App Router & Server Actions)
+## 🚀 Getting Started
 
-Language: TypeScript
-
-Backend & Database: Supabase (PostgreSQL & Storage)
-
-Authentication: NextAuth.js
-
-Styling: Tailwind CSS
-
-🚀 Getting Started
-Prerequisites
-Ensure you have Node.js (v18+) and npm, yarn, or pnpm installed, along with an active Supabase project.
-
-Installation & Local Setup
-Clone the repository:
-
+```bash
 git clone https://github.com/zszoshosha/wild-oasis-hotel.git
 cd wild-oasis-hotel
-
-Install dependencies:
-
 npm install
+```
 
-Set up Environment Variables:
-Create a .env.local file in the root directory and configure your keys:
+Create a `.env.local` file with your own values:
 
-SUPABASE_URL="your-supabase-url"
-SUPABASE_KEY="your-supabase-anon-key"
-NEXTAUTH_SECRET="your-nextauth-secret"
-NEXTAUTH_URL="http://localhost:3000"
+```env
+SUPABASE_URL=
+SUPABASE_KEY=
+NEXTAUTH_SECRET=
+NEXTAUTH_URL=http://localhost:3000
+```
 
-Start the Development Server:
-
+```bash
 npm run dev
+```
 
-View the Application:
-Open http://localhost:3000 with your browser to explore the platform locally.
+## 👤 Author
+
+**Abd Elaziz Magdy** — Frontend Developer (React & Next.js), Jeddah, Saudi Arabia
+GitHub: [@zszoshosha](https://github.com/zszoshosha)
