@@ -3,6 +3,7 @@ import Image from "next/image";
 import { PencilSquareIcon } from "@heroicons/react/24/solid";
 import { format, formatDistance, isPast, isToday, parseISO } from "date-fns";
 import DeleteReservation from "./DeleteReservation";
+import { getCabinImage } from "@/app/_lib/cabin-images";
 
 export const formatDistanceFromNow = (dateStr) =>
   formatDistance(parseISO(dateStr), new Date(), {
@@ -20,15 +21,16 @@ function ReservationCard({ booking, onDelete }) {
     numGuests,
     status,
     created_at,
-    cabins: { name, image },
+    cabins: { name },
   } = booking;
+  const image = getCabinImage({ name });
 
   return (
     <div className="flex border border-primary-800">
       <div className="relative h-32 aspect-square">
         <Image
-          src={image}
-          alt={`Cabin ${name}`}
+          src={image.src}
+          alt={image.alt}
           fill
           sizes="128px"
           className="object-cover border-r border-primary-800"

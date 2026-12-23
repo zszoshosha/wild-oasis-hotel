@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import image1 from "@/public/about-1.jpg";
-import image2 from "@/public/about-2.jpg";
+import image1 from "@/public/images/about-meadow.webp";
+import image2 from "@/public/images/about-village.webp";
+import interiorChalet from "@/public/images/interior-chalet.webp";
+import interiorBedroom from "@/public/images/interior-bedroom.webp";
+import experienceTerrace from "@/public/images/experience-terrace.webp";
 import { getCabins } from "../_lib/data-service";
 
 export const revalidate = 86400;
@@ -16,6 +19,7 @@ export default async function Page() {
   const cabins = await getCabins();
 
   return (
+    <>
     <div className="grid gap-x-12 gap-y-14 text-lg items-center md:grid-cols-5 lg:gap-x-24 lg:gap-y-32">
       <div className="md:col-span-3">
         <h1 className="text-4xl mb-10 text-accent-400 font-medium">
@@ -47,7 +51,7 @@ export default async function Page() {
       <div className="md:col-span-2">
         <Image
           src={image1}
-          alt="Family sitting around a fire pit in front of cabin"
+          alt="Cabins on a misty alpine meadow at the edge of a pine forest"
           placeholder="blur"
           quality={80}
           sizes="(max-width: 768px) 100vw, 40vw"
@@ -62,7 +66,7 @@ export default async function Page() {
           placeholder="blur"
           quality={80}
           className="object-cover"
-          alt="Family that manages The Wild Oasis"
+          alt="Wooden cabins on a green meadow beneath Dolomite peaks"
         />
       </div>
 
@@ -98,5 +102,53 @@ export default async function Page() {
         </div>
       </div>
     </div>
+
+    <section aria-label="Inside and around the cabins" className="mt-20">
+      <h2 className="mb-8 text-3xl font-medium text-accent-400">
+        Inside &amp; around the cabins
+      </h2>
+      <div className="grid gap-6 sm:grid-cols-3">
+        {[
+          {
+            image: interiorChalet,
+            alt: "Wooden cabin interior with a fireplace and kitchen",
+            caption: "Timber, stone and firelight",
+          },
+          {
+            image: experienceTerrace,
+            alt: "Mountain terrace with wooden benches looking over a green valley",
+            caption: "Breakfast above the valley",
+          },
+          {
+            image: interiorBedroom,
+            alt: "Cozy wooden bedroom with a brick fireplace",
+            caption: "Nights by the fireplace",
+          },
+        ].map((item) => (
+          <figure key={item.caption} className="border border-primary-800">
+            <div className="relative aspect-[4/3] overflow-hidden">
+              <Image
+                src={item.image}
+                fill
+                sizes="(max-width: 640px) 100vw, 33vw"
+                placeholder="blur"
+                quality={80}
+                className="object-cover transition-transform duration-500 hover:scale-105"
+                alt={item.alt}
+              />
+            </div>
+            <figcaption className="px-4 py-3 text-base text-primary-200">
+              {item.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="mt-8 text-sm text-primary-400">
+        The Wild Oasis is a fictional hotel built as a portfolio demo; the
+        photography on this site is licensed stock (credits in the project
+        README).
+      </p>
+    </section>
+    </>
   );
 }

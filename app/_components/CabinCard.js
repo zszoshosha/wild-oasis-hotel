@@ -1,18 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { UsersIcon } from "@heroicons/react/24/solid";
+import { getCabinImage } from "@/app/_lib/cabin-images";
 
 function CabinCard({ cabin }) {
-  const { id, name, maxCapacity, regularPrice, discount, image } = cabin;
+  const { id, name, maxCapacity, regularPrice, discount } = cabin;
+  const image = getCabinImage(cabin);
 
   return (
     <article className="flex flex-col border border-primary-800 transition-colors hover:border-primary-700 sm:flex-row">
       <div className="relative aspect-[4/3] sm:aspect-auto sm:min-h-56 sm:flex-1">
         <Image
-          src={image}
+          src={image.src}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          alt={`Cabin ${name}`}
+          alt={image.alt}
           className="object-cover sm:border-r sm:border-primary-800"
         />
         {discount > 0 && (

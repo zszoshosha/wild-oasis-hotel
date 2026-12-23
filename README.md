@@ -62,6 +62,22 @@ npm run build   # production build — needs the env vars above, as cabin
                 # pages are statically generated from Supabase data
 ```
 
+## 📷 Photography
+
+All site photography is licensed stock from [Pexels](https://www.pexels.com)
+(Pexels License), downloaded into `public/images/`, resized and converted to
+WebP. The hotel is fictional, so these are representative alpine cabin and
+landscape photos, not pictures of a real property or real guests. Cabin
+photos are mapped to cabins in the UI (`app/_lib/cabin-images.js`) by cabin
+name, with an id-based fallback — the Supabase database is not modified for
+imagery.
+
+| Used for | Pexels photo |
+|---|---|
+| Homepage hero | [38168267](https://www.pexels.com/photo/38168267/) |
+| Cabins 001–008 | [18805713](https://www.pexels.com/photo/18805713/), [358532](https://www.pexels.com/photo/358532/), [29358220](https://www.pexels.com/photo/29358220/), [3225527](https://www.pexels.com/photo/3225527/), [5708951](https://www.pexels.com/photo/5708951/), [29277637](https://www.pexels.com/photo/29277637/), [16698322](https://www.pexels.com/photo/16698322/), [29338236](https://www.pexels.com/photo/29338236/) |
+| Experience / about / interiors | [7185634](https://www.pexels.com/photo/7185634/), [18545165](https://www.pexels.com/photo/18545165/), [138904](https://www.pexels.com/photo/138904/), [5865768](https://www.pexels.com/photo/5865768/), [35184325](https://www.pexels.com/photo/35184325/), [7746106](https://www.pexels.com/photo/7746106/), [12513476](https://www.pexels.com/photo/12513476/) |
+
 ## 👤 Author
 
 **Abd Elaziz Magdy** — Frontend Developer (React & Next.js), Jeddah, Saudi Arabia
@@ -130,6 +146,15 @@ npm run dev
 و`settings` وحاوية تخزين عامة `cabin-images`) وعميل Google OAuth لتسجيل
 الدخول. أسماء المتغيرات موجودة في [`.env.example`](.env.example)، ولا توجد
 أي قيم حقيقية مرفوعة في هذا المستودع.
+
+## 📷 الصور
+
+كل صور الموقع صور مرخّصة من [Pexels](https://www.pexels.com) (رخصة Pexels)،
+محمّلة داخل `public/images/` ومصغّرة ومحوّلة إلى WebP. الفندق خيالي، فالصور
+تمثيلية لأكواخ ومناظر ألبية وليست لعقار حقيقي أو ضيوف حقيقيين. صور الأكواخ
+مرتبطة بكل كوخ من واجهة المستخدم (`app/_lib/cabin-images.js`) بالاسم مع بديل
+حسب الرقم — دون أي تعديل على قاعدة بيانات Supabase. روابط الصور الأصلية في
+قسم Photography أعلاه.
 
 ## 👤 المؤلف
 

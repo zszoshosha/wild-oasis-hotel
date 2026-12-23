@@ -27,7 +27,10 @@ function Footer() {
             </li>
           </ul>
         </nav>
-        <p className="text-primary-400">Reserve online, pay on arrival.</p>
+        <p className="text-primary-400">
+          Reserve online, pay on arrival. Portfolio demo — The Wild Oasis is a
+          fictional hotel and the photography is licensed stock.
+        </p>
       </div>
     </footer>
   );

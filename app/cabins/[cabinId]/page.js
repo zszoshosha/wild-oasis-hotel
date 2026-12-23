@@ -2,6 +2,7 @@ import Cabin from "@/app/_components/Cabin";
 import Reservation from "@/app/_components/Reservation";
 import Spinner from "@/app/_components/Spinner";
 import { getCabin, getCabins } from "@/app/_lib/data-service";
+import { getCabinImage } from "@/app/_lib/cabin-images";
 import NotFound from "./not-found";
 
 import Link from "next/link";
@@ -12,13 +13,14 @@ export async function generateMetadata({ params }) {
 
   if (!cabin) return { title: "Cabin not found" };
 
-  const { name, description, image } = cabin;
+  const { name, description } = cabin;
+  const image = getCabinImage(cabin);
   return {
     title: `Cabin ${name}`,
     description: description
       ? description.slice(0, 160)
       : `Reserve cabin ${name} at The Wild Oasis in the Italian Dolomites.`,
-    openGraph: image ? { images: [{ url: image }] } : undefined,
+    openGraph: { images: [{ url: image.src, alt: image.alt }] },
   };
 }
 

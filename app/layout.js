@@ -32,14 +32,14 @@ export const metadata = {
     description:
       "Luxury cabins in the heart of the Italian Dolomites. Reserve online, pay on arrival.",
     url: "/",
-    images: [{ url: "/bg.png", width: 3000, height: 2000, alt: "Mountains and forests with two cabins" }],
+    images: [{ url: "/images/hero.webp", width: 1920, height: 1280, alt: "Wooden cabin on a green meadow beneath the Dolomites" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "The Wild Oasis — Luxury Cabin Booking",
     description:
       "Luxury cabins in the heart of the Italian Dolomites. Reserve online, pay on arrival.",
-    images: ["/bg.png"],
+    images: ["/images/hero.webp"],
   },
   robots: { index: true, follow: true },
 };
