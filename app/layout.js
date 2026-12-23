@@ -15,12 +15,33 @@ import "@/app/_styles/globals.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
+  metadataBase: new URL("https://wild-oasis-hotel.vercel.app"),
   title: {
     template: "%s / The Wild Oasis",
-    default: "Welcome / The Wild Oasis",
+    default: "The Wild Oasis — Luxury Cabin Booking",
   },
   description:
-    "Luxurious cabin hotel, located in the heart of the Italian Dolomites, surrounded by beautiful mountains and dark forests",
+    "Luxurious cabin hotel, located in the heart of the Italian Dolomites, surrounded by beautiful mountains and dark forests. Browse cabins, check availability, and reserve online — pay on arrival.",
+  applicationName: "The Wild Oasis",
+  authors: [{ name: "Abd Elaziz Magdy", url: "https://github.com/zszoshosha" }],
+  keywords: ["luxury cabins", "Dolomites", "cabin booking", "The Wild Oasis"],
+  openGraph: {
+    type: "website",
+    siteName: "The Wild Oasis",
+    title: "The Wild Oasis — Luxury Cabin Booking",
+    description:
+      "Luxury cabins in the heart of the Italian Dolomites. Reserve online, pay on arrival.",
+    url: "/",
+    images: [{ url: "/bg.png", width: 3000, height: 2000, alt: "Mountains and forests with two cabins" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Wild Oasis — Luxury Cabin Booking",
+    description:
+      "Luxury cabins in the heart of the Italian Dolomites. Reserve online, pay on arrival.",
+    images: ["/bg.png"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }) {

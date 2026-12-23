@@ -2,6 +2,8 @@ import SignInButton from "../_components/SignInButton";
 
 export const metadata = {
   title: "Login",
+  description: "Sign in to access your guest area at The Wild Oasis.",
+  robots: { index: false },
 };
 
 export default function Page() {

@@ -37,7 +37,11 @@ function UpdateProfileForm({ guest, children }) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label htmlFor="nationality">Where are you from?</label>
+          {/* Flag URL comes from the countries API at runtime */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            width={30}
+            height={20}
             src={countryFlag}
             alt="Country flag"
             className="h-5 rounded-sm"
