@@ -4,20 +4,22 @@ import Spinner from "@/app/_components/Spinner";
 import { getCabin, getCabins } from "@/app/_lib/data-service";
 import NotFound from "./not-found";
 
-import Image from "next/image";
+import Link from "next/link";
 import { Suspense } from "react";
-
-// export const metadata = {
-//   title: "Cabin",
-// };
 
 export async function generateMetadata({ params }) {
   const cabin = await getCabin(params.cabinId);
 
   if (!cabin) return { title: "Cabin not found" };
 
-  const { name } = cabin;
-  return { title: `Cabin ${name}` };
+  const { name, description, image } = cabin;
+  return {
+    title: `Cabin ${name}`,
+    description: description
+      ? description.slice(0, 160)
+      : `Reserve cabin ${name} at The Wild Oasis in the Italian Dolomites.`,
+    openGraph: image ? { images: [{ url: image }] } : undefined,
+  };
 }
 
 export async function generateStaticParams() {
@@ -34,13 +36,34 @@ export default async function Page({ params }) {
   if (!cabin) return <NotFound />;
 
   return (
-    <div className="max-w-6xl mx-auto mt-8">
+    <div className="max-w-6xl mx-auto mt-4 sm:mt-8">
+      <Link
+        href="/cabins"
+        className="mb-6 inline-block text-primary-200 transition-colors hover:text-accent-400"
+      >
+        &larr; Back to all cabins
+      </Link>
+
       <Cabin cabin={cabin} />
 
       <div>
-        <h2 className="text-5xl font-semibold text-center mb-10 text-accent-400">
+        <h2 className="mb-4 text-center text-3xl font-semibold text-accent-400 sm:text-5xl">
           Reserve {cabin.name} today. Pay on arrival.
         </h2>
+        <ol className="mx-auto mb-10 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center text-primary-200">
+          <li>
+            <span className="font-semibold text-accent-400">1.</span> Pick
+            your dates
+          </li>
+          <li>
+            <span className="font-semibold text-accent-400">2.</span> Add
+            guests &amp; notes
+          </li>
+          <li>
+            <span className="font-semibold text-accent-400">3.</span> Reserve
+            — no payment now
+          </li>
+        </ol>
 
         <Suspense fallback={<Spinner />}>
           <Reservation cabin={cabin} />

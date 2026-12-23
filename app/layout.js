@@ -1,4 +1,5 @@
 import Header from "@/app/_components/Header";
+import Footer from "@/app/_components/Footer";
 import { ReservationProvider } from "@/app/_components/ReservationContext";
 
 import { Josefin_Sans } from "next/font/google";
@@ -30,11 +31,13 @@ export default function RootLayout({ children }) {
       >
         <Header />
 
-        <div className="flex-1 px-8 py-12 grid">
+        <div className="flex-1 px-4 py-8 grid sm:px-8 sm:py-12">
           <main className="max-w-7xl mx-auto w-full">
             <ReservationProvider>{children}</ReservationProvider>
           </main>
         </div>
+
+        <Footer />
       </body>
     </html>
   );

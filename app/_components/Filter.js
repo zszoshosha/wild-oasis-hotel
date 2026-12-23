@@ -16,7 +16,7 @@ function Filter() {
   }
 
   return (
-    <div className="border border-primary-800 flex">
+    <div className="flex flex-wrap border border-primary-800" role="group" aria-label="Filter cabins by guest count">
       <Button
         filter="all"
         handleFilter={handleFilter}
@@ -55,6 +55,7 @@ function Button({ filter, handleFilter, activeFilter, children }) {
       className={`px-5 py-2 hover:bg-primary-700 ${
         filter === activeFilter ? "bg-primary-700 text-primary-50" : ""
       }`}
+      aria-pressed={filter === activeFilter}
       onClick={() => handleFilter(filter)}
     >
       {children}

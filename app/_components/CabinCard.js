@@ -6,36 +6,43 @@ function CabinCard({ cabin }) {
   const { id, name, maxCapacity, regularPrice, discount, image } = cabin;
 
   return (
-    <div className="flex border-primary-800 border">
-      <div className="flex-1 relative">
+    <article className="flex flex-col border border-primary-800 transition-colors hover:border-primary-700 sm:flex-row">
+      <div className="relative aspect-[4/3] sm:aspect-auto sm:min-h-56 sm:flex-1">
         <Image
           src={image}
           fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           alt={`Cabin ${name}`}
-          className="object-cover border-r border-primary-800"
+          className="object-cover sm:border-r sm:border-primary-800"
         />
+        {discount > 0 && (
+          <span className="absolute left-3 top-3 bg-accent-500 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-primary-900">
+            Save ${discount}/night
+          </span>
+        )}
       </div>
 
-      <div className="flex-grow">
-        <div className="pt-5 pb-4 px-7 bg-primary-950">
-          <h3 className="text-accent-500 font-semibold text-2xl mb-3">
+      <div className="flex flex-grow flex-col">
+        <div className="flex-grow bg-primary-950 px-6 pb-4 pt-5 sm:px-7">
+          <h3 className="mb-3 text-2xl font-semibold text-accent-500">
             Cabin {name}
           </h3>
 
-          <div className="flex gap-3 items-center mb-2">
-            <UsersIcon className="h-5 w-5 text-primary-600" />
+          <div className="mb-2 flex items-center gap-3">
+            <UsersIcon className="h-5 w-5 text-primary-600" aria-hidden="true" />
             <p className="text-lg text-primary-200">
-              For up to <span className="font-bold">{maxCapacity}</span> guests
+              For up to <span className="font-bold">{maxCapacity}</span>{" "}
+              {maxCapacity === 1 ? "guest" : "guests"}
             </p>
           </div>
 
-          <p className="flex gap-3 justify-end items-baseline">
+          <p className="flex items-baseline justify-end gap-3">
             {discount > 0 ? (
               <>
                 <span className="text-3xl font-[350]">
                   ${regularPrice - discount}
                 </span>
-                <span className="line-through font-semibold text-primary-600">
+                <span className="font-semibold text-primary-600 line-through">
                   ${regularPrice}
                 </span>
               </>
@@ -46,16 +53,17 @@ function CabinCard({ cabin }) {
           </p>
         </div>
 
-        <div className="bg-primary-950 border-t border-t-primary-800 text-right">
+        <div className="border-t border-t-primary-800 bg-primary-950 text-right">
           <Link
             href={`/cabins/${id}`}
-            className="border-l border-primary-800 py-4 px-6 inline-block hover:bg-accent-600 transition-all hover:text-primary-900"
+            className="inline-block border-l border-primary-800 px-6 py-4 transition-colors hover:bg-accent-600 hover:text-primary-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
+            aria-label={`Details and reservation for cabin ${name}`}
           >
-            Details & reservation &rarr;
+            Details &amp; reservation &rarr;
           </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 

@@ -33,8 +33,11 @@ function DateSelector({ settings, cabin, bookedDates }) {
 
   return (
     <div className="flex flex-col justify-between">
+      <p className="px-8 pt-8 text-center text-primary-300">
+        Select check-in and check-out — booked and past dates are unavailable.
+      </p>
       <DayPicker
-        className="pt-12 place-self-center"
+        className="pt-6 place-self-center max-w-full overflow-x-auto"
         mode="range"
         onSelect={setRange}
         selected={displayRange}
@@ -51,7 +54,7 @@ function DateSelector({ settings, cabin, bookedDates }) {
         }
       />
 
-      <div className="flex items-center justify-between px-8 bg-accent-500 text-primary-800 h-[72px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-accent-500 text-primary-800 min-h-[72px] sm:px-8">
         <div className="flex items-baseline gap-6">
           <p className="flex gap-2 items-baseline">
             {discount > 0 ? (
@@ -81,7 +84,8 @@ function DateSelector({ settings, cabin, bookedDates }) {
 
         {range.from || range.to ? (
           <button
-            className="border border-primary-800 py-2 px-4 text-sm font-semibold"
+            type="button"
+            className="border border-primary-800 py-2 px-4 text-sm font-semibold hover:bg-accent-600 transition-colors"
             onClick={resetRange}
           >
             Clear

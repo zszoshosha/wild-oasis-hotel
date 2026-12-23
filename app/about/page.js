@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import image1 from "@/public/about-1.jpg";
 import image2 from "@/public/about-2.jpg";
 import { getCabins } from "../_lib/data-service";
@@ -7,14 +8,16 @@ export const revalidate = 86400;
 
 export const metadata = {
   title: "About",
+  description:
+    "The Wild Oasis is a family-run luxury cabin retreat in the Italian Dolomites, managed by our family since 1962.",
 };
 
 export default async function Page() {
   const cabins = await getCabins();
 
   return (
-    <div className="grid grid-cols-5 gap-x-24 gap-y-32 text-lg items-center">
-      <div className="col-span-3">
+    <div className="grid gap-x-12 gap-y-14 text-lg items-center md:grid-cols-5 lg:gap-x-24 lg:gap-y-32">
+      <div className="md:col-span-3">
         <h1 className="text-4xl mb-10 text-accent-400 font-medium">
           Welcome to The Wild Oasis
         </h1>
@@ -41,25 +44,29 @@ export default async function Page() {
         </div>
       </div>
 
-      <div className="col-span-2">
+      <div className="md:col-span-2">
         <Image
           src={image1}
           alt="Family sitting around a fire pit in front of cabin"
           placeholder="blur"
           quality={80}
+          sizes="(max-width: 768px) 100vw, 40vw"
         />
       </div>
 
-      <div className="relative aspect-square col-span-2">
+      <div className="relative aspect-square md:col-span-2">
         <Image
-          src="/about-2.jpg"
+          src={image2}
           fill
+          sizes="(max-width: 768px) 100vw, 40vw"
+          placeholder="blur"
+          quality={80}
           className="object-cover"
           alt="Family that manages The Wild Oasis"
         />
       </div>
 
-      <div className="col-span-3">
+      <div className="md:col-span-3">
         <h1 className="text-4xl mb-10 text-accent-400 font-medium">
           Managed by our family since 1962
         </h1>
@@ -81,12 +88,12 @@ export default async function Page() {
           </p>
 
           <div>
-            <a
+            <Link
               href="/cabins"
               className="inline-block mt-4 bg-accent-500 px-8 py-5 text-primary-800 text-lg font-semibold hover:bg-accent-600 transition-all"
             >
               Explore our luxury cabins
-            </a>
+            </Link>
           </div>
         </div>
       </div>

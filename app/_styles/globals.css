@@ -38,3 +38,8 @@
   --rdp-background-color: theme("colors.accent.600") !important;
   margin: 0 !important;
 }
+
+::selection {
+  background: theme("colors.accent.500");
+  color: theme("colors.primary.900");
+}
